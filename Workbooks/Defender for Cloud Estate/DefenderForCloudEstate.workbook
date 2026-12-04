@@ -124,7 +124,7 @@
             "label": "Workspace",
             "type": 1,
             "isRequired": false,
-            "value": "soc",
+            "value": "executive",
             "isGlobal": true,
             "isHiddenWhenLocked": true
           },
@@ -213,6 +213,28 @@
             "type": 1,
             "isRequired": false,
             "value": "Azure",
+            "isGlobal": true,
+            "isHiddenWhenLocked": true
+          },
+          {
+            "id": "ca8f0114-0723-4c7f-a945-a580562ab64e",
+            "version": "KqlParameterItem/1.0",
+            "name": "EstateExecutiveView",
+            "label": "Executive view",
+            "type": 1,
+            "value": "briefing",
+            "isRequired": false,
+            "isGlobal": true,
+            "isHiddenWhenLocked": true
+          },
+          {
+            "id": "26c46f83-3d38-4ec2-bf6a-5d527661dcb4",
+            "version": "KqlParameterItem/1.0",
+            "name": "EstateReviewSubscription",
+            "label": "Priority-list subscription focus",
+            "type": 1,
+            "value": "All",
+            "isRequired": false,
             "isGlobal": true,
             "isHiddenWhenLocked": true
           }
@@ -377,6 +399,14 @@
         "style": "tabs",
         "links": [
           {
+            "id": "4c4e3013-bb4d-4b02-af3d-afcd479f79e9",
+            "cellValue": "EstateWorkspace",
+            "linkTarget": "parameter",
+            "linkLabel": "Executive overview",
+            "subTarget": "executive",
+            "style": "link"
+          },
+          {
             "id": "8a924671-2876-4157-8bcc-edc6b1559a9d",
             "cellValue": "EstateWorkspace",
             "linkTarget": "parameter",
@@ -399,6 +429,726 @@
             "linkLabel": "Cost & labs",
             "subTarget": "cost",
             "style": "link"
+          }
+        ]
+      }
+    },
+    {
+      "type": 12,
+      "name": "estate_executive_workspace",
+      "conditionalVisibility": {
+        "parameterName": "EstateWorkspace",
+        "comparison": "isEqualTo",
+        "value": "executive"
+      },
+      "content": {
+        "version": "NotebookGroup/1.0",
+        "groupType": "editable",
+        "items": [
+          {
+            "type": 1,
+            "name": "estate_executive_heading",
+            "content": {
+              "json": "## Executive overview\n\nA shared starting point for the CISO, security leadership, and SOC. Establish the scope, identify decisions, then follow the reported evidence into investigation."
+            }
+          },
+          {
+            "type": 12,
+            "name": "estate_company_walkthrough_information",
+            "conditionalVisibility": {
+              "parameterName": "ShowAdditionalInformation",
+              "comparison": "isEqualTo",
+              "value": "On"
+            },
+            "content": {
+              "version": "NotebookGroup/1.0",
+              "groupType": "editable",
+              "items": [
+                {
+                  "type": 1,
+                  "name": "estate_company_walkthrough",
+                  "content": {
+                    "json": "**Ninja Cat field guide** · Start with Company briefing, select a subscription for a focused recommendation queue, then challenge missing evidence in Evidence & assurance. All totals use the global subscription scope. No company-wide grade, trend, business impact, or protection guarantee is inferred."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": 11,
+            "name": "estate_company_views",
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "tabs",
+              "links": [
+                {
+                  "id": "a6ca0767-8209-4624-afd7-e0d0a5fb4e5a",
+                  "cellValue": "EstateExecutiveView",
+                  "linkTarget": "parameter",
+                  "linkLabel": "Company briefing",
+                  "subTarget": "briefing",
+                  "style": "link"
+                },
+                {
+                  "id": "d65695c2-48df-4bd3-a59a-b9fa4cb92f0f",
+                  "cellValue": "EstateExecutiveView",
+                  "linkTarget": "parameter",
+                  "linkLabel": "Action priorities",
+                  "subTarget": "priorities",
+                  "style": "link"
+                },
+                {
+                  "id": "8a11aa3b-562c-4aec-9152-5b6ffe75f1eb",
+                  "cellValue": "EstateExecutiveView",
+                  "linkTarget": "parameter",
+                  "linkLabel": "Evidence & assurance",
+                  "subTarget": "assurance",
+                  "style": "link"
+                }
+              ]
+            }
+          },
+          {
+            "type": 12,
+            "name": "estate_company_briefing",
+            "conditionalVisibility": {
+              "parameterName": "EstateExecutiveView",
+              "comparison": "isEqualTo",
+              "value": "briefing"
+            },
+            "content": {
+              "version": "NotebookGroup/1.0",
+              "groupType": "editable",
+              "items": [
+                {
+                  "type": 1,
+                  "name": "estate_company_briefing_heading",
+                  "content": {
+                    "json": "## Company briefing\n\nRead the reported signals together: active detections need triage, unhealthy recommendations need remediation, and missing evidence needs validation. These are separate decisions, not ingredients in an invented overall grade."
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_signals",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Reported signals · decisions, not a composite score",
+                    "query": "securityresources\n| extend IsAlert = type =~ \"microsoft.security/locations/alerts\",\n    IsAssessment = type =~ \"microsoft.security/assessments\",\n    IsPath = type =~ \"microsoft.security/attackpaths\",\n    IsStandard = type =~ \"microsoft.security/regulatorycompliancestandards\",\n    IsSubscriptionScore = type =~ \"microsoft.security/securescores\"\n        and tolower(id) == strcat(\"/subscriptions/\", tolower(subscriptionId), \"/providers/microsoft.security/securescores/ascscore\")\n| extend AlertStatus = coalesce(tostring(properties.Status), tostring(properties.status)),\n    Severity = coalesce(tostring(properties.Severity), tostring(properties.severity)),\n    AssessmentState = tostring(properties.status.code),\n    RiskLevel = coalesce(tostring(properties.risk.level), tostring(properties.RiskLevel), tostring(properties.riskLevel)),\n    Score = todouble(properties.score.percentage) * 100.0\n| summarize AlertRecords = countif(IsAlert), ActiveAlerts = countif(IsAlert and AlertStatus =~ \"Active\"),\n    UrgentAlerts = countif(IsAlert and AlertStatus =~ \"Active\" and Severity in~ (\"High\", \"Critical\")),\n    AssessmentRecords = countif(IsAssessment), UnhealthyAssessments = countif(IsAssessment and AssessmentState =~ \"Unhealthy\"),\n    UrgentAssessments = countif(IsAssessment and AssessmentState =~ \"Unhealthy\"\n        and (RiskLevel in~ (\"Critical\", \"High\") or tostring(properties.metadata.severity) =~ \"High\")),\n    PathRecords = countif(IsPath),\n    StandardRecords = countif(IsStandard), FailingStandards = countif(IsStandard and tolong(properties.failedControls) > 0),\n    ScoreRecords = countif(IsSubscriptionScore and isnotnull(Score)), ScorePercent = maxif(Score, IsSubscriptionScore and isnotnull(Score))\n| project Signals = pack_array(\n    pack(\"Area\", \"Active detections\", \"Records\", ActiveAlerts, \"SourceRecords\", AlertRecords,\n        \"Reading\", iff(UrgentAlerts > 0, strcat(UrgentAlerts, \" high/critical active alert records: triage first.\"), \"Validate severity, age and disposition in Alerts.\"), \"Next\", \"SOC & posture > Alerts\"),\n    pack(\"Area\", \"Unhealthy recommendations\", \"Records\", UnhealthyAssessments, \"SourceRecords\", AssessmentRecords,\n        \"Reading\", iff(UrgentAssessments > 0, strcat(UrgentAssessments, \" high/critical risk or high-severity records: review remediation.\"), \"Prioritize by reported risk, exposure and business impact.\"), \"Next\", \"Action priorities; SOC & posture > Remediation\"),\n    pack(\"Area\", \"Attack-path records\", \"Records\", PathRecords, \"SourceRecords\", PathRecords,\n        \"Reading\", \"Investigate connected exposure; records can describe related paths and are not unique incidents.\", \"Next\", \"SOC & posture > Attack paths\"),\n    pack(\"Area\", \"Standards with failed controls\", \"Records\", FailingStandards, \"SourceRecords\", StandardRecords,\n        \"Reading\", \"Subscription-standard pairs, not unique controls or a certification result.\", \"Next\", \"Coverage & compliance > Regulatory compliance\"))\n| mv-expand Signal = Signals limit 4\n| project Area = tostring(Signal.Area), Records = tolong(Signal.Records),\n    Evidence = iff(tolong(Signal.SourceRecords) > 0, \"Records returned\", \"No records returned - validate coverage\"),\n    Reading = tostring(Signal.Reading), Next = tostring(Signal.Next)",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Area",
+                          "label": "Decision area"
+                        },
+                        {
+                          "columnId": "Records",
+                          "label": "Reported records"
+                        },
+                        {
+                          "columnId": "Evidence",
+                          "label": "Evidence availability"
+                        },
+                        {
+                          "columnId": "Reading",
+                          "label": "Interpretation"
+                        },
+                        {
+                          "columnId": "Next",
+                          "label": "Investigate in"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_alert_mix",
+                  "customWidth": "50",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Active alert records by reported severity",
+                    "query": "securityresources\n| where type =~ \"microsoft.security/locations/alerts\"\n| where coalesce(tostring(properties.Status), tostring(properties.status)) =~ \"Active\"\n| extend RawSeverity = coalesce(tostring(properties.Severity), tostring(properties.severity))\n| extend Severity = case(RawSeverity =~ \"Critical\", \"Critical\", RawSeverity =~ \"High\", \"High\", RawSeverity =~ \"Medium\", \"Medium\", RawSeverity =~ \"Low\", \"Low\", RawSeverity =~ \"Informational\", \"Informational\", \"Other / not reported\")\n| summarize Records = count() by Severity\n| order by Records desc, Severity asc",
+                    "size": 1,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": ["{subscriptions}"],
+                    "visualization": "barchart",
+                    "noDataMessage": "No active alert records returned. Validate scope, access and reporting before drawing a health conclusion."
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_recommendation_mix",
+                  "customWidth": "50",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Unhealthy recommendation records by reported risk",
+                    "query": "securityresources\n| where type =~ \"microsoft.security/assessments\"\n| where tostring(properties.status.code) =~ \"Unhealthy\"\n| extend RawRisk = tostring(properties.risk.level)\n| extend Risk = case(RawRisk =~ \"Critical\", \"Critical\", RawRisk =~ \"High\", \"High\", RawRisk =~ \"Medium\", \"Medium\", RawRisk =~ \"Low\", \"Low\", \"Other / not reported\")\n| summarize Records = count() by Risk\n| order by Records desc, Risk asc",
+                    "size": 1,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": ["{subscriptions}"],
+                    "visualization": "barchart",
+                    "noDataMessage": "No unhealthy recommendation records returned. Missing risk remains unknown, not low risk."
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_reporting",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Scope and reporting coverage · denominator is selected visible subscriptions",
+                    "query": "resourcecontainers\n| where type =~ \"microsoft.resources/subscriptions\"\n| project subscriptionId\n| join kind=leftouter (\n    securityresources\n| extend IsAlert = type =~ \"microsoft.security/locations/alerts\",\n    IsAssessment = type =~ \"microsoft.security/assessments\",\n    IsPath = type =~ \"microsoft.security/attackpaths\",\n    IsStandard = type =~ \"microsoft.security/regulatorycompliancestandards\",\n    IsSubscriptionScore = type =~ \"microsoft.security/securescores\"\n        and tolower(id) == strcat(\"/subscriptions/\", tolower(subscriptionId), \"/providers/microsoft.security/securescores/ascscore\")\n| extend AlertStatus = coalesce(tostring(properties.Status), tostring(properties.status)),\n    Severity = coalesce(tostring(properties.Severity), tostring(properties.severity)),\n    AssessmentState = tostring(properties.status.code),\n    RiskLevel = coalesce(tostring(properties.risk.level), tostring(properties.RiskLevel), tostring(properties.riskLevel)),\n    Score = todouble(properties.score.percentage) * 100.0\n    | summarize AlertRecords = countif(IsAlert), ActiveAlerts = countif(IsAlert and AlertStatus =~ \"Active\"),\n    UrgentAlerts = countif(IsAlert and AlertStatus =~ \"Active\" and Severity in~ (\"High\", \"Critical\")),\n    AssessmentRecords = countif(IsAssessment), UnhealthyAssessments = countif(IsAssessment and AssessmentState =~ \"Unhealthy\"),\n    UrgentAssessments = countif(IsAssessment and AssessmentState =~ \"Unhealthy\"\n        and (RiskLevel in~ (\"Critical\", \"High\") or tostring(properties.metadata.severity) =~ \"High\")),\n    PathRecords = countif(IsPath),\n    StandardRecords = countif(IsStandard), FailingStandards = countif(IsStandard and tolong(properties.failedControls) > 0),\n    ScoreRecords = countif(IsSubscriptionScore and isnotnull(Score)), ScorePercent = maxif(Score, IsSubscriptionScore and isnotnull(Score)) by subscriptionId\n) on subscriptionId\n| summarize Subscriptions = count(), WithScore = countif(ScoreRecords > 0),\n    WithRecommendations = countif(AssessmentRecords > 0), WithStandards = countif(StandardRecords > 0)\n| project SelectedSubscriptions = Subscriptions, WithScore, WithoutScore = Subscriptions - WithScore,\n    WithRecommendations, WithoutRecommendations = Subscriptions - WithRecommendations,\n    WithStandards, WithoutStandards = Subscriptions - WithStandards, RetrievedUtc = now()",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "SelectedSubscriptions",
+                          "label": "Selected visible subscriptions"
+                        },
+                        {
+                          "columnId": "WithScore",
+                          "label": "Reporting subscription score"
+                        },
+                        {
+                          "columnId": "WithoutScore",
+                          "label": "No subscription score returned"
+                        },
+                        {
+                          "columnId": "WithRecommendations",
+                          "label": "Reporting recommendations"
+                        },
+                        {
+                          "columnId": "WithoutRecommendations",
+                          "label": "No recommendations returned"
+                        },
+                        {
+                          "columnId": "WithStandards",
+                          "label": "Reporting standards"
+                        },
+                        {
+                          "columnId": "WithoutStandards",
+                          "label": "No standards returned"
+                        },
+                        {
+                          "columnId": "RetrievedUtc",
+                          "label": "Query retrieval (UTC)"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 9,
+                  "name": "estate_company_search",
+                  "content": {
+                    "version": "KqlParameterItem/1.0",
+                    "style": "above",
+                    "parameters": [
+                      {
+                        "id": "e25ccd10-ac04-4858-a406-767f82dc6dba",
+                        "version": "KqlParameterItem/1.0",
+                        "name": "EstateCompanySearch",
+                        "label": "Find subscription by name or ID (comparison only)",
+                        "type": 1,
+                        "value": "",
+                        "isRequired": false
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": 1,
+                  "name": "estate_company_comparison_guide",
+                  "content": {
+                    "json": "The comparison shows the first **100** subscriptions, ordered by high/critical active alert records, then unhealthy recommendation records. Search runs server-side and filters only this comparison, not the briefing totals. Select a row, then open **Action priorities** to focus its recommendation queue. Zero returned alert/path records do not prove absence; missing score and compliance evidence stays explicit. Subscription Secure Score is never averaged across clouds or connectors."
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_subscriptions",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Subscription comparison · select a row to focus Action priorities",
+                    "query": "resourcecontainers\n| where type =~ \"microsoft.resources/subscriptions\"\n| project subscriptionId, Subscription = name, SubscriptionResourceId = id\n| where isempty(\"{EstateCompanySearch:escape}\") or Subscription contains \"{EstateCompanySearch:escape}\"\n    or subscriptionId contains \"{EstateCompanySearch:escape}\"\n| join kind=leftouter (\n    securityresources\n| extend IsAlert = type =~ \"microsoft.security/locations/alerts\",\n    IsAssessment = type =~ \"microsoft.security/assessments\",\n    IsPath = type =~ \"microsoft.security/attackpaths\",\n    IsStandard = type =~ \"microsoft.security/regulatorycompliancestandards\",\n    IsSubscriptionScore = type =~ \"microsoft.security/securescores\"\n        and tolower(id) == strcat(\"/subscriptions/\", tolower(subscriptionId), \"/providers/microsoft.security/securescores/ascscore\")\n| extend AlertStatus = coalesce(tostring(properties.Status), tostring(properties.status)),\n    Severity = coalesce(tostring(properties.Severity), tostring(properties.severity)),\n    AssessmentState = tostring(properties.status.code),\n    RiskLevel = coalesce(tostring(properties.risk.level), tostring(properties.RiskLevel), tostring(properties.riskLevel)),\n    Score = todouble(properties.score.percentage) * 100.0\n    | summarize AlertRecords = countif(IsAlert), ActiveAlerts = countif(IsAlert and AlertStatus =~ \"Active\"),\n    UrgentAlerts = countif(IsAlert and AlertStatus =~ \"Active\" and Severity in~ (\"High\", \"Critical\")),\n    AssessmentRecords = countif(IsAssessment), UnhealthyAssessments = countif(IsAssessment and AssessmentState =~ \"Unhealthy\"),\n    UrgentAssessments = countif(IsAssessment and AssessmentState =~ \"Unhealthy\"\n        and (RiskLevel in~ (\"Critical\", \"High\") or tostring(properties.metadata.severity) =~ \"High\")),\n    PathRecords = countif(IsPath),\n    StandardRecords = countif(IsStandard), FailingStandards = countif(IsStandard and tolong(properties.failedControls) > 0),\n    ScoreRecords = countif(IsSubscriptionScore and isnotnull(Score)), ScorePercent = maxif(Score, IsSubscriptionScore and isnotnull(Score)) by subscriptionId\n) on subscriptionId\n| extend ActiveAlerts = coalesce(ActiveAlerts, 0), UrgentAlerts = coalesce(UrgentAlerts, 0),\n    UnhealthyAssessments = coalesce(UnhealthyAssessments, 0), PathRecords = coalesce(PathRecords, 0),\n    FailingStandards = coalesce(FailingStandards, 0),\n    ScoreEvidence = iff(ScoreRecords > 0, \"Reported subscription score\", \"Not reported\"),\n    RecommendationEvidence = iff(AssessmentRecords > 0, \"Records returned\", \"Not reported\"),\n    ComplianceEvidence = iff(StandardRecords > 0, \"Records returned\", \"Not reported\")\n| project Subscription, subscriptionId, ScorePercent = round(ScorePercent, 1), ScoreEvidence,\n    UrgentAlerts, ActiveAlerts, UnhealthyAssessments, PathRecords, FailingStandards,\n    RecommendationEvidence, ComplianceEvidence, SubscriptionResourceId\n| order by UrgentAlerts desc, UnhealthyAssessments desc, Subscription asc, subscriptionId asc\n| take 100",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Subscription",
+                          "label": "Subscription"
+                        },
+                        {
+                          "columnId": "subscriptionId",
+                          "label": "Subscription ID"
+                        },
+                        {
+                          "columnId": "ScorePercent",
+                          "label": "Secure Score (%)"
+                        },
+                        {
+                          "columnId": "ScoreEvidence",
+                          "label": "Score evidence"
+                        },
+                        {
+                          "columnId": "UrgentAlerts",
+                          "label": "High/critical active alerts"
+                        },
+                        {
+                          "columnId": "ActiveAlerts",
+                          "label": "Active alert records"
+                        },
+                        {
+                          "columnId": "UnhealthyAssessments",
+                          "label": "Unhealthy recommendation records"
+                        },
+                        {
+                          "columnId": "PathRecords",
+                          "label": "Attack-path records"
+                        },
+                        {
+                          "columnId": "FailingStandards",
+                          "label": "Standards with failed controls"
+                        },
+                        {
+                          "columnId": "RecommendationEvidence",
+                          "label": "Recommendation evidence"
+                        },
+                        {
+                          "columnId": "ComplianceEvidence",
+                          "label": "Compliance evidence"
+                        },
+                        {
+                          "columnId": "SubscriptionResourceId",
+                          "label": "Subscription resource"
+                        }
+                      ],
+                      "formatters": [
+                        {
+                          "columnMatch": "SubscriptionResourceId",
+                          "formatter": 13,
+                          "formatOptions": {
+                            "linkTarget": "Resource",
+                            "linkLabel": "Open resource"
+                          }
+                        }
+                      ]
+                    },
+                    "exportFieldName": "subscriptionId",
+                    "exportParameterName": "EstateReviewSubscription",
+                    "exportDefaultValue": "All"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": 12,
+            "name": "estate_company_actions",
+            "conditionalVisibility": {
+              "parameterName": "EstateExecutiveView",
+              "comparison": "isEqualTo",
+              "value": "priorities"
+            },
+            "content": {
+              "version": "NotebookGroup/1.0",
+              "groupType": "editable",
+              "items": [
+                {
+                  "type": 1,
+                  "name": "estate_company_actions_heading",
+                  "content": {
+                    "json": "## Action priorities\n\nUse this bounded queue to agree the next remediation work, not to infer business impact from record count. The ordering uses reported Critical/High/Medium/Low risk, falling back to severity only when risk is not recognized. It is not a risk model or an SLA. Assign an accountable owner and due date in your existing work-management process; this workbook does not write assignments."
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_focus",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Priority queue scope",
+                    "query": "resourcecontainers\n| where type =~ \"microsoft.resources/subscriptions\"\n| where \"{EstateReviewSubscription:escape}\" == \"All\" or subscriptionId =~ \"{EstateReviewSubscription:escape}\"\n| summarize Subscriptions = count(), Names = make_list(name, 10)\n| project Focus = iff(\"{EstateReviewSubscription:escape}\" == \"All\", \"All selected subscriptions\",\n    iff(Subscriptions > 0, tostring(Names[0]), \"Focus is outside the current scope - clear the focus\")),\n    MatchingSubscriptions = Subscriptions",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Focus",
+                          "label": "Subscription focus"
+                        },
+                        {
+                          "columnId": "MatchingSubscriptions",
+                          "label": "Selected subscriptions in this focus"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 11,
+                  "name": "estate_company_clear_focus",
+                  "content": {
+                    "version": "LinkItem/1.0",
+                    "style": "tabs",
+                    "links": [
+                      {
+                        "id": "ab4e34ce-c9d6-41df-b422-dba300b2fffd",
+                        "cellValue": "EstateReviewSubscription",
+                        "linkTarget": "parameter",
+                        "linkLabel": "Clear focus · use all selected subscriptions",
+                        "subTarget": "All",
+                        "style": "link"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_priority_counts",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Recommendation queue size · before the 100-row display limit",
+                    "query": "securityresources\n| where type =~ \"microsoft.security/assessments\"\n| where \"{EstateReviewSubscription:escape}\" == \"All\" or subscriptionId =~ \"{EstateReviewSubscription:escape}\"\n| where tostring(properties.status.code) =~ \"Unhealthy\"\n| extend Recommendation = coalesce(tostring(properties.displayName), tostring(properties.metadata.displayName), name),\n    Risk = coalesce(tostring(properties.risk.level), \"Not reported\"),\n    Severity = coalesce(tostring(properties.metadata.severity), \"Not reported\"),\n    ReportedResourceId = coalesce(tostring(properties.resourceDetails.id), tostring(properties.resourceDetails.Id))\n| extend PriorityRank = case(Risk =~ \"Critical\", 4, Risk =~ \"High\", 3, Risk =~ \"Medium\", 2, Risk =~ \"Low\", 1,\n    Severity =~ \"High\", 3, Severity =~ \"Medium\", 2, Severity =~ \"Low\", 1, 0),\n    ResourceId = iff(ReportedResourceId startswith \"/subscriptions/\", ReportedResourceId, \"\")\n| summarize MatchingRecords = count(), HighOrCritical = countif(PriorityRank >= 3),\n    WithoutRiskOrSeverity = countif(PriorityRank == 0)\n| extend DisplayLimit = 100",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "MatchingRecords",
+                          "label": "Matching unhealthy records"
+                        },
+                        {
+                          "columnId": "HighOrCritical",
+                          "label": "High/critical priority (risk first)"
+                        },
+                        {
+                          "columnId": "WithoutRiskOrSeverity",
+                          "label": "Risk/severity not reported"
+                        },
+                        {
+                          "columnId": "DisplayLimit",
+                          "label": "Maximum displayed rows"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_priorities",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Unhealthy recommendations · reported risk first, then severity",
+                    "query": "securityresources\n| where type =~ \"microsoft.security/assessments\"\n| where \"{EstateReviewSubscription:escape}\" == \"All\" or subscriptionId =~ \"{EstateReviewSubscription:escape}\"\n| where tostring(properties.status.code) =~ \"Unhealthy\"\n| extend Recommendation = coalesce(tostring(properties.displayName), tostring(properties.metadata.displayName), name),\n    Risk = coalesce(tostring(properties.risk.level), \"Not reported\"),\n    Severity = coalesce(tostring(properties.metadata.severity), \"Not reported\"),\n    ReportedResourceId = coalesce(tostring(properties.resourceDetails.id), tostring(properties.resourceDetails.Id))\n| extend PriorityRank = case(Risk =~ \"Critical\", 4, Risk =~ \"High\", 3, Risk =~ \"Medium\", 2, Risk =~ \"Low\", 1,\n    Severity =~ \"High\", 3, Severity =~ \"Medium\", 2, Severity =~ \"Low\", 1, 0),\n    ResourceId = iff(ReportedResourceId startswith \"/subscriptions/\", ReportedResourceId, \"\")\n| project Recommendation, Risk, Severity, subscriptionId, ResourceId, AssessmentId = id,\n    StatusDescription = tostring(properties.status.description), PriorityRank\n| order by PriorityRank desc, Recommendation asc, AssessmentId asc\n| take 100\n| project Recommendation, Risk, Severity, subscriptionId, ResourceId, AssessmentId, StatusDescription",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Recommendation",
+                          "label": "Recommendation"
+                        },
+                        {
+                          "columnId": "Risk",
+                          "label": "Reported risk"
+                        },
+                        {
+                          "columnId": "Severity",
+                          "label": "Reported severity"
+                        },
+                        {
+                          "columnId": "subscriptionId",
+                          "label": "Subscription ID"
+                        },
+                        {
+                          "columnId": "ResourceId",
+                          "label": "Affected Azure resource"
+                        },
+                        {
+                          "columnId": "AssessmentId",
+                          "label": "Assessment record ID"
+                        },
+                        {
+                          "columnId": "StatusDescription",
+                          "label": "Reported status description"
+                        }
+                      ],
+                      "formatters": [
+                        {
+                          "columnMatch": "ResourceId",
+                          "formatter": 13,
+                          "formatOptions": {
+                            "linkTarget": "Resource",
+                            "linkLabel": "Open resource"
+                          }
+                        },
+                        {
+                          "columnMatch": "StatusDescription",
+                          "formatter": 1,
+                          "formatOptions": {
+                            "linkTarget": "CellDetails",
+                            "linkLabel": "Inspect reported status",
+                            "linkIsContextBlade": true
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 1,
+                  "name": "estate_company_handoff",
+                  "content": {
+                    "json": "### Analyst handoff\n\nOpen an affected Azure resource from the queue for its exact reported resource ID. For alerts and attack-path chains use **SOC & posture**; for controls, policy context and plan gaps use **Coverage & compliance**. Workspace switches preserve each task’s existing filters; the subscription focus above applies only to this queue, not the other workspaces. Non-Azure or unreported resource IDs do not get a fabricated Azure link.\n\nFor leadership: record the decision, business owner, accepted exception (if any), and review date alongside the evidence. Snapshot counts alone cannot establish likelihood, business impact, remediation completion, or change over time."
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": 12,
+            "name": "estate_company_assurance",
+            "conditionalVisibility": {
+              "parameterName": "EstateExecutiveView",
+              "comparison": "isEqualTo",
+              "value": "assurance"
+            },
+            "content": {
+              "version": "NotebookGroup/1.0",
+              "groupType": "editable",
+              "items": [
+                {
+                  "type": 1,
+                  "name": "estate_company_assurance_heading",
+                  "content": {
+                    "json": "## Evidence & assurance\n\nChallenge the evidence before making a company-wide claim. The scope is the selected subscriptions visible to this identity in the current directory—not every company subscription, external account, or repository. Query retrieval time is not source freshness; a stale record can still be returned. Permission errors must be resolved, not treated as zero."
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_standards",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Regulatory standards · first 100 standards, not certification",
+                    "query": "securityresources\n| where type =~ \"microsoft.security/regulatorycompliancestandards\"\n| extend Failed = tolong(properties.failedControls), Passed = tolong(properties.passedControls),\n    Skipped = tolong(properties.skippedControls)\n| summarize ReportingRecords = count(), WithFailedControls = countif(Failed > 0),\n    FailedControlPairs = sum(Failed), PassedControlPairs = sum(Passed), SkippedControlPairs = sum(Skipped) by Standard = name\n| order by WithFailedControls desc, Standard asc\n| take 100",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Standard",
+                          "label": "Standard"
+                        },
+                        {
+                          "columnId": "ReportingRecords",
+                          "label": "Subscription-standard records"
+                        },
+                        {
+                          "columnId": "WithFailedControls",
+                          "label": "Records with failed controls"
+                        },
+                        {
+                          "columnId": "FailedControlPairs",
+                          "label": "Failed control pairs"
+                        },
+                        {
+                          "columnId": "PassedControlPairs",
+                          "label": "Passed control pairs"
+                        },
+                        {
+                          "columnId": "SkippedControlPairs",
+                          "label": "Skipped control pairs"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_plan_states",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Reported Azure pricing records · first 100 plan/tier combinations, not protection",
+                    "query": "securityresources\n| where type =~ \"microsoft.security/pricings\"\n| extend Tier = coalesce(tostring(properties.pricingTier), \"Not reported\"),\n    SubPlan = coalesce(tostring(properties.subPlan), \"Not reported\")\n| summarize Records = count() by Plan = name, Tier, SubPlan\n| order by Plan asc, Tier asc, SubPlan asc\n| take 100",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Plan",
+                          "label": "Plan"
+                        },
+                        {
+                          "columnId": "Tier",
+                          "label": "Reported tier"
+                        },
+                        {
+                          "columnId": "SubPlan",
+                          "label": "Reported subplan"
+                        },
+                        {
+                          "columnId": "Records",
+                          "label": "Pricing records"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 3,
+                  "name": "estate_company_connectors",
+                  "customWidth": "100",
+                  "content": {
+                    "version": "KqlItem/1.0",
+                    "title": "Reported external connectors · first 100 environment/state combinations",
+                    "query": "resources\n| where type =~ \"microsoft.security/securityconnectors\"\n| extend Environment = coalesce(tostring(properties.environmentName), \"Not reported\"),\n    State = coalesce(tostring(properties.provisioningState), \"Not reported\")\n| summarize Connectors = count() by Environment, State\n| order by Environment asc, State asc\n| take 100",
+                    "size": 0,
+                    "queryType": 1,
+                    "resourceType": "microsoft.resourcegraph/resources",
+                    "crossComponentResources": [
+                      "{subscriptions}"
+                    ],
+                    "visualization": "table",
+                    "noDataMessage": "No matching records were returned. Check selected subscriptions, filters, permissions, and source reporting; this is not evidence of a healthy estate.",
+                    "gridSettings": {
+                      "filter": true,
+                      "rowLimit": 100,
+                      "labelSettings": [
+                        {
+                          "columnId": "Environment",
+                          "label": "Reported environment"
+                        },
+                        {
+                          "columnId": "State",
+                          "label": "Provisioning state"
+                        },
+                        {
+                          "columnId": "Connectors",
+                          "label": "Connector records"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": 1,
+                  "name": "estate_company_assurance_limits",
+                  "content": {
+                    "json": "### What this assessment can and cannot say\n\n| Question | Evidence and next step |\n|---|---|\n| Where is reported exposure concentrated? | Compare subscriptions and investigate the underlying alerts, paths and recommendation records. Counts can overlap and are not unique incidents or assets. |\n| Are controls effective? | Regulatory results are reported control-assessment evidence, not certification. The same control can occur under several standards; do not sum them as unique controls. Open Regulatory compliance for scope and details. |\n| Are all workloads protected? | Pricing records and connector provisioning describe configuration, not scanning success or resource-level protection. Missing pricing records do not imply Free or disabled. Use Provider plans and CSPM settings for diagnostics. |\n| What will protection cost? | Open Cost & labs for a scenario-based partial retail estimate and its explicit unpriced inputs. It is not actual spend, savings, ROI or a financial exposure estimate. |\n| Are we improving? | This briefing is a current Resource Graph snapshot, not a trend. Use the opt-in compliance history where configured; do not infer trend from retrieval time. |\n| Is this the whole company? | Reconcile selected subscriptions, tenant boundaries, connector hierarchy, access and source reporting with your authoritative inventory. No missing-data state is automatically healthy. |"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": 11,
+            "name": "estate_company_destinations",
+            "content": {
+              "version": "LinkItem/1.0",
+              "style": "tabs",
+              "links": [
+                {
+                  "id": "b40fa68e-d01c-4177-8897-da131cc103f7",
+                  "cellValue": "EstateWorkspace",
+                  "linkTarget": "parameter",
+                  "linkLabel": "Investigate · SOC & posture",
+                  "subTarget": "soc",
+                  "style": "link"
+                },
+                {
+                  "id": "0f307a00-ff05-43bf-ad9a-2c30fb62d527",
+                  "cellValue": "EstateWorkspace",
+                  "linkTarget": "parameter",
+                  "linkLabel": "Validate · Coverage & compliance",
+                  "subTarget": "governance",
+                  "style": "link"
+                },
+                {
+                  "id": "36600e59-9acb-4e98-96e1-beb0965cf2b8",
+                  "cellValue": "EstateWorkspace",
+                  "linkTarget": "parameter",
+                  "linkLabel": "Model · Cost & labs",
+                  "subTarget": "cost",
+                  "style": "link"
+                }
+              ]
+            }
           }
         ]
       }
