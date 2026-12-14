@@ -3,9 +3,9 @@
         "displayName": "Deploy export to Event Hub for Microsoft Defender for Cloud data - Filtered by Defender Plan",
         "policyType": "Custom",
         "mode": "All",
-        "description": "Enable export to Event Hub of Microsoft Defender for Cloud data. This policy deploys an export to Event Hub configuration with your conditions and target Event Hub on the assigned scope. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.",
+        "description": "Enable export to Event Hub of Microsoft Defender for Cloud data. This policy deploys an export to Event Hub configuration with your conditions and target Event Hub on the assigned scope. The export uses Defender for Cloud as a trusted service (Microsoft Entra ID authentication), so no Event Hub shared access key or connection string is read or stored. Prerequisite: grant the 'Azure Event Hubs Data Sender' role on the target Event Hub to the 'Windows Azure Security Resource Provider' service principal. To deploy this policy on newly created subscriptions, open the Compliance tab, select the relevant non-compliant assignment and create a remediation task.",
         "metadata": {
-            "version": "1.0.0",
+            "version": "2.0.0",
             "category": "Security Center"
         },
         "parameters": {
@@ -149,13 +149,12 @@
                 },
                 "defaultValue": []
             },
-            "eventHubDetails": {
+            "eventHubResourceId": {
                 "type": "String",
                 "metadata": {
-                    "displayName": "Event Hub details",
-                    "description": "The Event Hub details of where the data should be exported to: Subscription, Event Hub Namespace, Event Hub, and Authorizations rules with 'Send' claim.",
-                    "strongType": "Microsoft.EventHub/namespaces/eventhubs/authorizationrules",
-                    "assignPermissions": true
+                    "displayName": "Event Hub",
+                    "description": "The target Event Hub the data should be exported to (resource ID of the Event Hub, not of an authorization rule). Data is sent by Defender for Cloud as a trusted service using Microsoft Entra ID; no shared access key is used. The 'Windows Azure Security Resource Provider' service principal must hold the 'Azure Event Hubs Data Sender' role on this Event Hub.",
+                    "strongType": "Microsoft.EventHub/namespaces/eventhubs"
                 }
             }
         },
@@ -364,7 +363,7 @@
                                     "alertsFilterProductName": {
                                         "type": "array"
                                     },
-                                    "eventHubDetails": {
+                                    "eventHubResourceId": {
                                         "type": "string"
                                     },
                                     "guidValue": {
@@ -389,7 +388,6 @@
                                     "totalRuleCombinationsForOneRecommendationSeverity": 1,
                                     "exportedDataTypesLength": "[length(parameters('exportedDataTypes'))]",
                                     "exportedDataTypesLengthIfEmpty": "[if(equals(variables('exportedDataTypesLength'), 0), 1, variables('exportedDataTypesLength'))]",
-                                    "SeperatedEventHubDetails": "[split(parameters('eventHubDetails'),'/')]",
                                     "dataTypeMap": {
                                         "Security recommendations": "Assessments",
                                         "Security alerts": "Alerts",
@@ -560,7 +558,7 @@
                                                 "resources": [
                                                     {
                                                         "tags": {},
-                                                        "apiVersion": "2019-01-01-preview",
+                                                        "apiVersion": "2023-12-01-preview",
                                                         "location": "[parameters('resourceGroupLocation')]",
                                                         "name": "exportToEventHub",
                                                         "type": "Microsoft.Security/automations",
@@ -578,8 +576,8 @@
                                                             "actions": [
                                                                 {
                                                                     "actionType": "EventHub",
-                                                                    "eventHubResourceId": "[concat('/', variables('SeperatedEventHubDetails')[1], '/', variables('SeperatedEventHubDetails')[2], '/', variables('SeperatedEventHubDetails')[3], '/', variables('SeperatedEventHubDetails')[4], '/', variables('SeperatedEventHubDetails')[5], '/', variables('SeperatedEventHubDetails')[6], '/', variables('SeperatedEventHubDetails')[7], '/', variables('SeperatedEventHubDetails')[8], '/', variables('SeperatedEventHubDetails')[9], '/', variables('SeperatedEventHubDetails')[10])]",
-                                                                    "connectionString": "[listkeys(parameters('eventHubDetails'),'2017-04-01').primaryConnectionString]"
+                                                                    "eventHubResourceId": "[parameters('eventHubResourceId')]",
+                                                                    "isTrustedServiceEnabled": true
                                                                 }
                                                             ]
                                                         }
@@ -621,8 +619,8 @@
                                 "regulatoryComplianceStandardsNames": {
                                     "value": "[parameters('regulatoryComplianceStandardsNames')]"
                                 },
-                                "eventHubDetails": {
-                                    "value": "[parameters('eventHubDetails')]"
+                                "eventHubResourceId": {
+                                    "value": "[parameters('eventHubResourceId')]"
                                 }
                             }
                         }
