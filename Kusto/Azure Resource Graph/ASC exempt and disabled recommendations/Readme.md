@@ -3,6 +3,8 @@ Azure Resource Graph (ARG) provides an efficient way to query at scale across a 
 
 
 
+Use `ResourceId` to identify the assessed resource in an audit export. `ResourceName` is a display label and can show the parent name for a nested resource, such as a database under a logical SQL server.
+
 ```
 securityresources
         | where type == "microsoft.security/assessments"
@@ -17,6 +19,6 @@ securityresources
         | extend assessmentKey = tostring(name)
 		| where cause == "Exempt" or cause == "OffByPolicy"
 		| extend ResourceName = tostring(split(resourceId,'/')[8]), RecommendationName = tostring(properties.displayName), Source = properties.resourceDetails.Source, StatusCause = tostring(properties.status.cause), StatusDescription = properties.status.description, RecommendationSeverity = tostring(properties.metadata.severity)
-		| project RecommendationName, RecommendationSeverity, ResourceName, StatusCause, StatusDescription, resourceGroup, Source, subscriptionId
+		| project RecommendationName, RecommendationSeverity, ResourceName, StatusCause, StatusDescription, resourceGroup, Source, subscriptionId, ResourceId = resourceId
 		| sort by RecommendationSeverity, RecommendationName
 ```
