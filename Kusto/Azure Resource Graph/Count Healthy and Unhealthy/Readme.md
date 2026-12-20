@@ -1,5 +1,5 @@
 # Count Healthy, Unhealthy and Not Applicable Resources Per Recommendation
-Azure Resource Graph (ARG) provides an efficient way to query at scale across a given set of subscriptions for any Azure Resource (for more information please visit https://docs.microsoft.com/en-us/azure/governance/resource-graph/). This query returns count of healthy, unhealthy and not applicable resources per recommendation.
+Azure Resource Graph (ARG) provides an efficient way to query at scale across a given set of subscriptions for any Azure Resource (for more information please visit https://docs.microsoft.com/en-us/azure/governance/resource-graph/). This query counts assessment rows per recommendation ID, display name, and status. Keeping the ID in the grouping prevents recommendations with the same display name from being combined.
 
 
 
@@ -22,5 +22,5 @@ securityresources
     userImpact=properties.metadata.userImpact,
     threats=properties.metadata.threats,
     portalLink=properties.links.azurePortal
-| summarize numberOfResources=count(resourceId) by tostring(recommendationName), tostring(recommendationState)
+| summarize numberOfResources=count() by tostring(recommendationName), tostring(recommendationState), recommendationId
 ```
