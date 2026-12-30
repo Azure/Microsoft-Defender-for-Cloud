@@ -1,5 +1,10 @@
 # Microsoft Defender for Servers - CVE Dashboard for Servers
 
+> [!WARNING]
+> This legacy workbook uses the grouped vulnerability recommendations (sub-assessments) model, which was deprecated on July 31, 2026. Its queries have not been migrated to individual recommendations. Empty or incomplete results must not be interpreted as evidence that machines have no vulnerabilities.
+>
+> For current findings, use the SoftwareUpdate recommendation category in Defender for Cloud and the updated Azure Resource Graph example in the [transition guidance](https://learn.microsoft.com/en-us/azure/defender-for-cloud/transition-grouped-individual-recommendations#update-your-azure-resource-graph-queries). For additional CVE metadata, query `microsoft.security/cvedetails` at tenant scope; subscription-scope queries do not return that resource type.
+
 | Version | Description | Author | Date |
 | ------ | ------ | ------ | ------ |
 | 1.0 | Initial release | [Tom Janetscheck](https://github.com/tomjanetscheck) | 8/15/2022 |
@@ -10,7 +15,7 @@
 | 1.5 | Adding Qualys deprecation notice| [Tom Janetscheck](https://github.com/tomjanetscheck) | 5/6/2024 |
 | 1.6 | Adding support for critical severity| [Tom Janetscheck](https://github.com/tomjanetscheck) | 6/10/2024 |
 
-This interactive workbook provides an overview of machines in your environment that are affected by open vulnerabilities with a focus on CVE IDs. It will show vulnerability findings for either Microsoft Defender Vulnerability Management, or the integrated Qualys VA scanner.
+This interactive workbook was designed to provide an overview of machines affected by open vulnerabilities, with a focus on CVE IDs. It originally displayed findings from Microsoft Defender Vulnerability Management or the integrated Qualys VA scanner.
 
 Tab 1 provides an overview about the total amount and details of CVE IDs found in your environment. When selecting one ID from the table, you will be presented with a list of affected machines and software by CVE ID.
 
@@ -22,6 +27,6 @@ Tab 2 has a slightly different focus and will present you with a list of machine
 
 ## Try it on the Azure Portal
 
-You can deploy the workbook by clicking on the button below:
+The deployment link is retained for the legacy template. For current vulnerability reporting, use the individual-recommendation guidance above.
 
 <a href="https://aka.ms/AAhgf41" target="_blank"><img src="https://aka.ms/deploytoazurebutton"/></a>
